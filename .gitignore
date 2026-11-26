@@ -13,3 +13,10 @@ providers.local.yaml
 *.log
 backups/
 dist/
+
+# Local live-test responses and deployment diagnostics.
+*-live-results.json
+ocr-followup-results.json
+ocr-diagnostic.json
+ocr-image-diagnostic.json
+deployment-check.json

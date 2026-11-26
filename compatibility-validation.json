@@ -1,0 +1,119 @@
+{
+  "date": "2026-11-26",
+  "unit_tests_passed": 26,
+  "live_scenarios_passed": 17,
+  "live_scenarios_total": 18,
+  "fixes": [
+    "Preserve native history across Markdown link serialization",
+    "Match pending calls after introduction and empty-argument reserialization, bound to exact account/transcript/call IDs/arguments",
+    "Return valid chat-completion SSE errors and DONE instead of bare error JSON",
+    "Distinguish OCR transport completion from recognition completeness"
+  ],
+  "deployment": {
+    "deployed_tool_roundtrip_and_followup": true,
+    "deployed_error_sse": true,
+    "providers_config_unchanged": true,
+    "gemini_neon_smoke": true
+  },
+  "scenarios": [
+    {
+      "test": "search-followup",
+      "passed": true,
+      "seconds": 3.3
+    },
+    {
+      "test": "image-local-followup",
+      "passed": true,
+      "seconds": 3.4
+    },
+    {
+      "test": "image-attachment-followup",
+      "passed": true,
+      "seconds": 2.3
+    },
+    {
+      "test": "url-followup",
+      "passed": true,
+      "seconds": 8.8
+    },
+    {
+      "test": "pdf-followup",
+      "passed": true,
+      "seconds": 5.5
+    },
+    {
+      "test": "pdf-attachment-followup",
+      "passed": true,
+      "seconds": 4.3
+    },
+    {
+      "test": "docx-followup",
+      "passed": true,
+      "seconds": 5.0
+    },
+    {
+      "test": "pptx-followup",
+      "passed": true,
+      "seconds": 5.8
+    },
+    {
+      "test": "xlsx-followup",
+      "passed": true,
+      "seconds": 6.3
+    },
+    {
+      "test": "ocr-followup",
+      "passed": false,
+      "seconds": 4.9
+    },
+    {
+      "test": "file-error-recovery",
+      "passed": true,
+      "seconds": 4.5
+    },
+    {
+      "test": "external-chain",
+      "passed": true,
+      "seconds": 3.5
+    },
+    {
+      "test": "external-parallel",
+      "passed": true,
+      "seconds": 3.0
+    },
+    {
+      "test": "external-retry",
+      "passed": true,
+      "seconds": 2.9
+    },
+    {
+      "test": "external-mixed",
+      "passed": true,
+      "seconds": 4.0
+    },
+    {
+      "test": "external-noargs",
+      "passed": true,
+      "seconds": 2.2
+    },
+    {
+      "test": "ocr-image-followup",
+      "passed": true,
+      "seconds": 4.9
+    },
+    {
+      "test": "ocr-document-recovery",
+      "passed": true,
+      "seconds": 10.7
+    }
+  ],
+  "known_issue": {
+    "type": "upstream OCR recognition quality",
+    "fixture": "test-fixtures/verification.pdf",
+    "observed": "OCR first omitted verification code; direct recheck returned empty text with finish_reason=stop. Native document reading recovered ORBIT-7391. OCR of the separate synthetic PNG and its follow-up passed.",
+    "fixed_in_adapter": "Explicit recognition_verified=false and clarification that incomplete=false does not guarantee all text was recognized. Upstream OCR omission is not repaired."
+  },
+  "scope": "Real DeepSeek API through isolated HTTP/SSE server; synthetic files, public pages and simulated read-only Raycast tool results. Deployed service separately tested. Individual Raycast extension UIs were not automated.",
+  "test_uploads_deleted": 7,
+  "test_upload_cleanup_errors": 0
+}

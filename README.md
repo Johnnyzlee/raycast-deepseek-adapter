@@ -167,7 +167,7 @@ Old file conversations may then require reloading the original. Local OCR caches
 
 - Supports `deepseek-flash` through Chat Completions, not arbitrary models/providers or the Responses API.
 - Sets `tool_choice: auto` and enables thinking; unsuitable for a strict no-tools mode.
-- Visual parsing can miss images. OCR returns text and is not a substitute for visual understanding.
+- Visual parsing can miss images. OCR returns text and is not a substitute for visual understanding. A completed OCR response can still omit text; `incomplete: false` only means no reported truncation, not verified recognition completeness.
 - Local files are limited to 100 MiB, `user_data` to 32 MiB, and request bodies to 64 MiB, also subject to official API constraints. Inline base64 increases body size.
 - Text, spreadsheet, and some ebook extensions use `user_data`, but not every accepted format has been individually verified. Speech, audio generation, and automatic web-PDF downloading are outside scope.
 - Up to 10 internal tool rounds per request. Changed histories, expired checkpoints, or deleted remote files may require loading the file again.
@@ -182,12 +182,17 @@ Old file conversations may then require reloading the original. Local OCR caches
 | `settings.example.json` | Public default settings |
 | `examples/providers.example.yaml` | Pre-install provider example with a placeholder key |
 | `test_adapter.py` / `test_manage.py` | Protocol, file, installation, and rollback checks |
+| `test_followup_compat.py` | Offline history-recovery, multi-tool and error-stream regressions |
+| `test_live_followups.py` / `test-fixtures/` | Manual paid API checks using public information and synthetic files |
+| `compatibility-validation.json` | Compatibility test summary and known PDF OCR limitation |
 | `README.md` / `README.zh-CN.md` | English / Chinese documentation |
 
 ```sh
 ./.venv/bin/python -m unittest -v
 ./.venv/bin/python -m py_compile adapter.py manage.py
 ```
+
+The live suite is separate from offline CI. After configuring your DeepSeek key, run `./.venv/bin/python test_live_followups.py` (billable API usage), or select scenarios with `--only external-chain external-parallel`. It uses an isolated test database and only permits local files in `test-fixtures/`. Raw responses and deployment diagnostics remain local and are ignored by Git. The PDF OCR accuracy scenario may fail on the documented upstream omission.
 
 Automated tests need no real key, upload nothing, and make no paid API calls. For live validation, use synthetic files and check search → client tool path → visual reading → web verification → file follow-up. Inspect actual completed server-tool records rather than trusting the model's claim that it searched.
 

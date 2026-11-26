@@ -167,7 +167,7 @@ git pull --ff-only
 
 - 仅针对 `deepseek-flash` 的 Chat Completions 接口；不是任意模型、provider 或 Responses API 的通用代理。
 - 会设置 `tool_choice: auto` 并启用 thinking，不适用于严格禁止工具调用的模式。
-- 图文解析可能漏检图片；OCR 只有识别文字，不能代替完整的图像理解。
+- 图文解析可能漏检图片；OCR 只有识别文字，不能代替完整的图像理解。接口完成仍可能漏字；`incomplete: false` 仅表示接口未报告截断，不保证识别无遗漏。
 - 本地文件限 100 MiB，`user_data` 路径另限 32 MiB，请求体限 64 MiB；仍受官方接口限制，内联 base64 会增大请求体。
 - 文本、表格、部分电子书按 `user_data` 上传，但未逐一验证全部格式。语音识别、语音合成和网页 PDF 自动下载不在范围内。
 - 单请求最多 10 轮内部工具处理。历史被改写、超过检查点保留范围或远端文件被删除后，可能要重新载入文件。
@@ -182,12 +182,17 @@ git pull --ff-only
 | `settings.example.json` | 公开默认设置 |
 | `examples/providers.example.yaml` | 安装前 provider 示例，只含 Key 占位符 |
 | `test_adapter.py` / `test_manage.py` | 协议、文件、安装与回退保护检查 |
+| `test_followup_compat.py` | 历史恢复、连续/并行工具和错误流格式的离线回归检查 |
+| `test_live_followups.py` / `test-fixtures/` | 使用公开资料与合成文件的手动付费 API 测试 |
+| `compatibility-validation.json` | 兼容测试摘要及已知 PDF OCR 限制 |
 | `README.md` / `README.zh-CN.md` | 英文 / 中文说明 |
 
 ```sh
 ./.venv/bin/python -m unittest -v
 ./.venv/bin/python -m py_compile adapter.py manage.py
 ```
+
+真实 API 测试独立于离线 CI。配置好 DeepSeek Key 后运行 `./.venv/bin/python test_live_followups.py`（会产生 API 费用），或用 `--only external-chain external-parallel` 选择场景。测试使用隔离数据库，仅允许读取 `test-fixtures/` 中的本地文件。原始响应和部署诊断保留在本机，由 Git 忽略。PDF OCR 准确性场景可能因已记录的上游漏读而失败。
 
 自动检查无需真实 Key，不上传文件、不调用收费 API。端到端测试请使用自行创建的文件，检查“搜索 → 本地工具返回路径 → 图文读取 → 网页核实 → 文件追问”，以实际 `completed` 服务端记录为依据，不能只相信模型说“已联网”。
 
